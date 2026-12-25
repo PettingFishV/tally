@@ -7,6 +7,15 @@ import { SEP } from "./theme.ts";
 type El = { type?: string; props?: Record<string, unknown>; children?: unknown[] };
 type Child = El | string;
 
+// East Asian wide and emoji characters take two cells, combining marks none.
+const WIDE = /[\u{1100}-\u{115f}\u{2e80}-\u{303e}\u{3041}-\u{a4cf}\u{ac00}-\u{d7a3}\u{f900}-\u{faff}\u{fe30}-\u{fe6f}\u{ff00}-\u{ff60}\u{ffe0}-\u{ffe6}\u{1f300}-\u{1faff}\u{20000}-\u{3fffd}]/u;
+const cellsOf = (s: string): number => {
+  if (/^[\x20-\x7e]*$/.test(s)) return s.length;
+  let n = 0;
+  for (const c of s) n += /[\p{Mn}\p{Me}\u{200b}-\u{200d}\u{fe0f}]/u.test(c) ? 0 : WIDE.test(c) ? 2 : 1;
+  return n;
+};
+
 const num = (v: unknown): number | undefined => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
 const asEl = (x: unknown): El | undefined => (typeof x === "object" && x !== null ? (x as El) : undefined);
 
@@ -32,14 +41,14 @@ export function wrapLines(text: string, width: number): number {
   const w = Math.max(1, Math.floor(width));
   let lines = 0;
   for (const seg of text.split(/\r?\n/)) {
-    if (seg.length <= w) {
+    if (cellsOf(seg) <= w) {
       lines++;
       continue;
     }
     let used = 0;
     let n = 1;
     for (const word of seg.split(" ")) {
-      let len = word.length;
+      let len = cellsOf(word);
       if (used > 0 && used + 1 + len <= w) {
         used += 1 + len;
         continue;
@@ -64,9 +73,9 @@ const isTruncating = (wrap: unknown): boolean => typeof wrap === "string" && wra
 /** The widest line a child wants, in cells. */
 function naturalWidth(x: Child | undefined): number {
   if (x === undefined) return 0;
-  if (typeof x === "string") return Math.max(0, ...x.split(/\r?\n/).map((l) => l.length));
+  if (typeof x === "string") return Math.max(0, ...x.split(/\r?\n/).map(cellsOf));
   const fixed = num(x.props?.width);
-  if (x.type === "Button") return fixed ?? faceOf(x).length;
+  if (x.type === "Button") return fixed ?? cellsOf(faceOf(x));
   if (x.type === "Text") return fixed ?? naturalWidth(textOf(x));
   const kids = (x.children ?? []).filter((k) => !isHidden(k));
   const p = x.props ?? {};
