@@ -55,6 +55,14 @@ describe("scan lease", () => {
     expect(await acquireLease(w.$, CFG, "b", w.time())).toBe(false);
   });
 
+  test("a beat from a clock since set back does not hold the lease", async () => {
+    const w = worldOf();
+    w.put(LEASE, JSON.stringify({ sessionId: "a", beatMs: w.time() + 86_400_000 }));
+    const p = acquireLease(w.$, CFG, "b", w.time());
+    await settle(w);
+    expect(await p).toBe(true);
+  });
+
   test("garbage lease file counts as free", async () => {
     const w = worldOf();
     w.put(LEASE, "{not json");
