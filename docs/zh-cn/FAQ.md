@@ -24,7 +24,7 @@
 
 **某个模型显示为未定价。** 非 Anthropic 的模型在价格表里没有价格。它们的请求会被列出，但花费不计入总额。Help 里有清单。
 
-**fast 模式、long-context 和缓存价格。** 价格表包含 fast 模式倍率、long-context 档，以及 5 分钟和 1 小时的缓存写入。不覆盖 Batch 和数据驻留定价，因为 transcript 里没有这两类信号。
+**fast 模式、long-context 和缓存价格。** 价格表包含 fast 模式倍率、long-context 档，以及 5 分钟和 1 小时的缓存写入。不覆盖 Batch 和数据驻留定价：transcript 里没有 Batch 信号，其中记录的推理区域 tally 目前不读取。
 
 ## 提示
 
@@ -38,7 +38,7 @@
 
 **怎么设置同步？** 在每台电脑上把 `syncDir` 设为一个已有工具在同步的文件夹（私有 git 仓库、OneDrive、iCloud、Syncthing），并给每台电脑设不同的 `machineName`。在 Spend 或 Hints 上按 `t` 在本机和所有电脑之间切换。
 
-**哪些内容会离开我的电脑？** 默认的 `shareDetail` 为 `numbers` 时：按小时、按模型的汇总（token 数和金额），仓库只以不可逆的别名出现。`repos` 增加仓库名；`full` 增加会话标题和提示证据。仓库名或标题属于隐私的电脑，请保持 `numbers`。
+**哪些内容会离开我的电脑？** 默认的 `shareDetail` 为 `numbers` 时：按小时、按模型和子代理类型名的汇总（token 数和金额），仓库只以不可逆的别名出现。`repos` 增加仓库名；`full` 增加会话标题和提示证据。仓库名或标题属于隐私的电脑，请保持 `numbers`。
 
 **桌面应用里 git 同步没反应。** `$.process` 只在 CLI 可用，所以其他环境会跳过 git 这一步，下一次 CLI 会话再推送。
 

@@ -208,7 +208,7 @@ What sharing sends, by `shareDetail`:
 
 | Level | Shared with your other machines |
 | --- | --- |
-| `numbers` (default) | Hourly totals: date, model, token counts and cost, main versus subagent. Repositories appear only as irreversible aliases. |
+| `numbers` (default) | Hourly totals: date, model, token counts and cost, fast mode, main versus subagent with the subagent type name. Repositories appear only as irreversible aliases. |
 | `repos` | Adds repository names and per-repository totals. |
 | `full` | Adds session titles, top sessions, context fill by tool and each machine's hints with evidence. |
 
@@ -241,7 +241,7 @@ Accuracy was checked against ccusage on that machine over the 30 local days from
 
 - Claude Code only. Codex, Cursor and other agents are not read.
 - Dollar amounts are API-equivalent: what the same usage would cost at list prices. They are not your subscription bill.
-- Batch and data-residency pricing are not covered, because transcripts carry no signal for them.
+- Batch and data-residency pricing are not covered: a transcript carries no Batch signal, and tally does not read the inference region it records.
 - A context breakdown is only available for the running main session. For history, tally keeps a snapshot per live session and uses the nearest one as a stand-in, marked with `*`.
 - There is no per-subagent context breakdown.
 - Models that are not Anthropic's are listed as unpriced. Unknown Claude models use the latest price of their family and are marked `*`.

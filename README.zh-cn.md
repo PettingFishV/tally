@@ -208,7 +208,7 @@ tally 读取的内容：`$CLAUDE_CONFIG_DIR/projects` 或 `~/.claude/projects` �
 
 | 级别 | 与你的其他电脑共享什么 |
 | --- | --- |
-| `numbers`（默认） | 按小时的汇总：日期、模型、token 数和金额、主会话与子代理。仓库只以不可逆的别名出现。 |
+| `numbers`（默认） | 按小时的汇总：日期、模型、token 数和金额、fast 模式、主会话与子代理（含子代理类型名）。仓库只以不可逆的别名出现。 |
 | `repos` | 增加仓库名和按仓库的汇总。 |
 | `full` | 再增加会话标题、Top sessions、按工具的 context 填充，以及各电脑的提示和证据。 |
 
@@ -241,7 +241,7 @@ tally 读取的内容：`$CLAUDE_CONFIG_DIR/projects` 或 `~/.claude/projects` �
 
 - 只支持 Claude Code，不读取 Codex、Cursor 等其他 agent。
 - 金额是 API 等价金额：同样的用量按标价会花多少钱，并不是你的订阅账单。
-- 不覆盖 Batch 和数据驻留定价，因为 transcript 里没有这两类信号。
+- 不覆盖 Batch 和数据驻留定价：transcript 里没有 Batch 信号，其中记录的推理区域 tally 目前不读取。
 - context 拆分只对正在运行的主会话可用。历史数据用每个 live 会话保存的快照，取时间上最近的一份代替，并标 `*`。
 - 没有按子代理的 context 拆分。
 - 非 Anthropic 模型列为未定价。未知的 Claude 模型按同族最新价格计，并标 `*`。
