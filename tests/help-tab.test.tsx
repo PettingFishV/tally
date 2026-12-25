@@ -127,7 +127,7 @@ describe("help tab: prices", () => {
     const r = rig(on);
     const ui = await open($, r, [asked("a"), model(asked("b"), "gpt-4o")]);
     expect(await ui.find({ key: "body-help" })).toBeDefined();
-    expect(await ui.find(TEXT(exact("Prices: built-in (2026-11-27)")))).toBeDefined();
+    expect(await ui.find(TEXT(exact(`Prices: built-in (${new Date(BUILTIN_PRICES.updatedAt).toISOString().slice(0, 10)})`)))).toBeDefined();
     expect(await ui.find(TEXT(exact("gpt-4o")))).toBeDefined();
     expect(await ui.find(TEXT(/counted as \$0/))).toBeDefined();
     expect(await ui.find(TEXT(/^Prices: fetched/))).toBeUndefined();
