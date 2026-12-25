@@ -166,6 +166,24 @@ describe("scanner", () => {
     a.s.stop();
   });
 
+  test("a request written as one line per content block keeps every tool call, also across reads", async () => {
+    const w = worldOf();
+    const p = `${ROOT}/-cur/blocks.jsonl`;
+    const part = (content: unknown[]) => assistant({ requestId: "rq", content }) + "\n";
+    const use = (id: string) => part([{ type: "tool_use", id, name: "Bash", input: { command: "ls" } }]);
+    w.put(p, part([{ type: "thinking", thinking: "hmm" }]) + part([{ type: "text", text: "hello" }]) + use("t1") + use("t2"));
+    const a = boot(w, "a");
+    await pump(w, a.done);
+    const first = (await shardOf(w, "-cur"))!.usage;
+    expect(first.length).toBe(1);
+    expect(first[0]!.tools.map((t) => t.id)).toEqual(["t1", "t2"]);
+    expect([first[0]!.thinkingChars, first[0]!.replyChars]).toEqual([3, 5]);
+    w.append(p, use("t3"));
+    await flush(w, a);
+    expect((await shardOf(w, "-cur"))!.usage[0]!.tools.map((t) => t.id)).toEqual(["t1", "t2", "t3"]);
+    a.s.stop();
+  });
+
   test("folders are listed in waves of at most 16, and every nested transcript is still found", async () => {
     const w = worldOf();
     for (let i = 0; i < 40; i++) {

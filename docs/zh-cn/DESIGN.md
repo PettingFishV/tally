@@ -71,7 +71,7 @@ tests/             claude plugin test；fixtures 全部是合成数据
 - prompt 文本只保留前 200 个字符。元数据对每个（会话，key）只保留最新值。会话 id、目录、模型和对象键在每个块的字符串表里只存一次。
 - 编码和解码在块之间、分片文件之间让出。
 
-**版本。** `INDEX_FORMAT`（当前为 2）写在清单上。只要解析器开始记录一个旧 transcript 里原本没有的字段，就要升这个版本。版本戳不同的索引会被丢弃并重新从 transcript 读取，没有迁移代码。分片格式本身另有 `v` 字段。
+**版本。** `INDEX_FORMAT`（当前为 5）写在清单上。只要解析器开始记录一个旧 transcript 里原本没有的字段，就要升这个版本。版本戳不同的索引会被丢弃并重新从 transcript 读取，没有迁移代码。分片格式本身另有 `v` 字段。
 
 **Breakdown 快照。** `$.session.usage({ breakdown })` 只对正在运行的主会话可用。每个 live 会话把一份快照（skills、MCP 工具、agents 和 memory 文件，各带 token 数和 deferred 标记）按会话 id 和日期存进索引。没有快照的历史，用时间上最近的一份代替，由它算出的数字标 `*`。依赖 breakdown 的规则在只有代用数据时照常触发，证据里会注明用的是哪一天的快照。
 
