@@ -31,6 +31,12 @@ export function homeDir(env: Env): string {
   return env("HOME") || env("USERPROFILE") || "";
 }
 
+/** `~` or `~/x` under the home folder; any other path as it is. No shell expands a setting. */
+export function expandHome(p: string, env: Env): string {
+  const home = homeDir(env);
+  return home !== "" && /^~(?=$|[\\/])/.test(p) ? joinPath(home, p.slice(1)) : p;
+}
+
 export function configDir(env: Env): string {
   return env("CLAUDE_CONFIG_DIR") || joinPath(homeDir(env), ".claude");
 }

@@ -244,6 +244,28 @@ describe("runSync", () => {
     expect(order.indexOf("git commit")).toBeLessThan(order.indexOf("git push"));
   });
 
+  test("a file another surface left uncommitted is committed and the pull is tried again, so the run still pushes", { options: { ...OPTS } }, async ($, on) => {
+    const r = rig(on);
+    asRepo(r.world);
+    let pulls = 0;
+    r.git = {
+      get pull() {
+        return pulls++ === 0 ? { exitCode: 128, stderr: "error: cannot pull with rebase: You have unstaged changes." } : { exitCode: 0 };
+      },
+    };
+    await settled($, r);
+    expect(r.runs.map((a) => a[3])).toEqual(["pull", "add", "commit", "pull", "add", "commit", "push"]);
+    expect(r.logs.filter((l) => /sync: git/.test(l))).toEqual([]);
+  });
+
+  test("a syncDir under ~ is the home folder, for the files and for git", { options: { ...OPTS, syncDir: "~/Sync" } }, async ($, on) => {
+    const r = rig(on);
+    r.world.put("/home/u/Sync/.git/HEAD", "ref: refs/heads/main\n");
+    await settled($, r);
+    expect(r.world.text("/home/u/Sync/tally/box-a.json")).toBeDefined();
+    expect(r.runs[0]).toEqual(["git", "-C", "/home/u/Sync", "pull", "--rebase"]);
+  });
+
   test("a folder that is not a git repository gets the file and no git", { options: { ...OPTS } }, async ($, on) => {
     const r = rig(on);
     await settled($, r);
