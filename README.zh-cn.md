@@ -9,8 +9,8 @@
 [快速开始](#快速开始) · [能看到什么](#能看到什么) · [设置](#设置) · [隐私](#隐私) · [文档](./docs/README.md) · [English](./README.md) | 简体中文
 
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg?style=flat)](#许可证)
-[![CI](https://img.shields.io/github/actions/workflow/status/w21180239/tally/test.yml?branch=main&style=flat&label=CI)](https://github.com/w21180239/tally/actions/workflows/test.yml)
-[![Stars](https://img.shields.io/github/stars/w21180239/tally.svg?style=flat)](https://github.com/w21180239/tally/stargazers)
+[![CI](https://img.shields.io/github/actions/workflow/status/PettingFishV/tally/test.yml?branch=main&style=flat&label=CI)](https://github.com/PettingFishV/tally/actions/workflows/test.yml)
+[![Stars](https://img.shields.io/github/stars/PettingFishV/tally.svg?style=flat)](https://github.com/PettingFishV/tally/stargazers)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-%E2%89%A5%202.1.326-D97757.svg?style=flat)](#环境要求)
 
 </div>
@@ -53,21 +53,21 @@ tally 直接跑在 Claude Code 自带的插件引擎里，不需要安装 Node�
 在 Claude Code 里：
 
 ```text
-/plugin marketplace add w21180239/tally
+/plugin marketplace add PettingFishV/tally
 /plugin install tally@tally
 ```
 
 或者在 shell 里（macOS、Linux，或 Windows 的 PowerShell）：
 
 ```bash
-claude plugin marketplace add w21180239/tally
+claude plugin marketplace add PettingFishV/tally
 claude plugin install tally@tally
 ```
 
 从本地克隆安装（macOS、Linux，或 Windows 的 PowerShell）：
 
 ```bash
-git clone https://github.com/w21180239/tally.git
+git clone https://github.com/PettingFishV/tally.git
 claude plugin marketplace add <克隆目录的路径>
 claude plugin install tally@tally
 ```

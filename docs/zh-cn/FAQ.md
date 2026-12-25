@@ -4,7 +4,7 @@
 
 **`/tally` 提示命令不存在。** 重启 Claude Code 或运行 `/reload-plugins`，然后运行 `/plugin`，确认 `tally` 已启用。再看一下 `claude --version`：tally 需要 2.1.326 或更高版本。
 
-**添加 marketplace 失败。** 在 shell 里运行 `claude plugin marketplace add w21180239/tally` 查看完整错误。如果代理拦了 `github.com`，克隆也会失败；可以改用本地克隆：`git clone https://github.com/w21180239/tally`，再运行 `claude plugin marketplace add ./tally`。
+**添加 marketplace 失败。** 在 shell 里运行 `claude plugin marketplace add PettingFishV/tally` 查看完整错误。如果代理拦了 `github.com`，克隆也会失败；可以改用本地克隆：`git clone https://github.com/PettingFishV/tally`，再运行 `claude plugin marketplace add ./tally`。
 
 **Windows 上怎么装？** 先安装 Claude Code（在 PowerShell 里运行 `irm https://claude.ai/install.ps1 | iex`），然后执行和其他平台相同的两条 `claude plugin` 命令。
 

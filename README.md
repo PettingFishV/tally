@@ -9,8 +9,8 @@
 [Quick start](#quick-start) · [What you see](#what-you-see) · [Settings](#settings) · [Privacy](#privacy) · [Docs](./docs/README.md) · English | [简体中文](./README.zh-cn.md)
 
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg?style=flat)](#license)
-[![CI](https://img.shields.io/github/actions/workflow/status/w21180239/tally/test.yml?branch=main&style=flat&label=CI)](https://github.com/w21180239/tally/actions/workflows/test.yml)
-[![Stars](https://img.shields.io/github/stars/w21180239/tally.svg?style=flat)](https://github.com/w21180239/tally/stargazers)
+[![CI](https://img.shields.io/github/actions/workflow/status/PettingFishV/tally/test.yml?branch=main&style=flat&label=CI)](https://github.com/PettingFishV/tally/actions/workflows/test.yml)
+[![Stars](https://img.shields.io/github/stars/PettingFishV/tally.svg?style=flat)](https://github.com/PettingFishV/tally/stargazers)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-%E2%89%A5%202.1.326-D97757.svg?style=flat)](#requirements)
 
 </div>
@@ -53,21 +53,21 @@ The design is written up in [docs/en/DESIGN.md](./docs/en/DESIGN.md).
 Inside Claude Code:
 
 ```text
-/plugin marketplace add w21180239/tally
+/plugin marketplace add PettingFishV/tally
 /plugin install tally@tally
 ```
 
 Or from a shell (macOS, Linux, or PowerShell on Windows):
 
 ```bash
-claude plugin marketplace add w21180239/tally
+claude plugin marketplace add PettingFishV/tally
 claude plugin install tally@tally
 ```
 
 From a local clone (macOS, Linux, or PowerShell on Windows):
 
 ```bash
-git clone https://github.com/w21180239/tally.git
+git clone https://github.com/PettingFishV/tally.git
 claude plugin marketplace add <path-to-clone>
 claude plugin install tally@tally
 ```

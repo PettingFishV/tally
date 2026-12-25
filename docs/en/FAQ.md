@@ -4,7 +4,7 @@
 
 **`/tally` says the command does not exist.** Restart Claude Code or run `/reload-plugins`, then run `/plugin` and check that `tally` is enabled. Check `claude --version`: tally needs 2.1.326 or later.
 
-**The marketplace add fails.** Run `claude plugin marketplace add w21180239/tally` in a shell to see the full error. A proxy that blocks `github.com` blocks the clone; add the repository from a local clone instead: `git clone https://github.com/w21180239/tally` then `claude plugin marketplace add ./tally`.
+**The marketplace add fails.** Run `claude plugin marketplace add PettingFishV/tally` in a shell to see the full error. A proxy that blocks `github.com` blocks the clone; add the repository from a local clone instead: `git clone https://github.com/PettingFishV/tally` then `claude plugin marketplace add ./tally`.
 
 **How do I install on Windows?** Install Claude Code (`irm https://claude.ai/install.ps1 | iex` in PowerShell), then run the same two `claude plugin` commands as on any other platform.
 
