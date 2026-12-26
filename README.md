@@ -80,7 +80,14 @@ Restart Claude Code or run `/reload-plugins`, then run:
 
 On Windows, install Claude Code first if you have not: `irm https://claude.ai/install.ps1 | iex` in PowerShell. The `claude plugin` commands above are the same on every platform.
 
-Update with `claude plugin update tally` (restart to apply). Remove with:
+Update with (restart to apply):
+
+```bash
+claude plugin marketplace update tally
+claude plugin update tally
+```
+
+Remove with:
 
 ```bash
 claude plugin uninstall tally@tally

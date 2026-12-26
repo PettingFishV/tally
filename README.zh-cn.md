@@ -80,7 +80,14 @@ claude plugin install tally@tally
 
 Windows 上如果还没装 Claude Code，先在 PowerShell 里运行 `irm https://claude.ai/install.ps1 | iex`。上面的 `claude plugin` 命令在各平台一致。
 
-更新用 `claude plugin update tally`（重启后生效）。卸载：
+更新（重启后生效）：
+
+```bash
+claude plugin marketplace update tally
+claude plugin update tally
+```
+
+卸载：
 
 ```bash
 claude plugin uninstall tally@tally
