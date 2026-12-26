@@ -18,6 +18,16 @@ describe("view/scroll: heights", () => {
     expect(wrapLines("a\nb\nc", 10)).toBe(3);
   });
 
+  test("wide characters take two cells", () => {
+    const wide = "\u{4e2d}".repeat(50);
+    expect(wrapLines(wide, 50)).toBe(2);
+    expect(wrapLines(wide, 100)).toBe(1);
+    expect(wrapLines("\u{1f600}\u{1f600}\u{1f600}", 4)).toBe(2);
+    expect(wrapLines("e\u{301}".repeat(4), 4)).toBe(1);
+    const row = box([button(wide.slice(0, 10)), button(wide.slice(0, 10))], { flexDirection: "row", columnGap: 1, flexWrap: "wrap" });
+    expect(heightOf(row, 40)).toBe(2);
+  });
+
   test("a truncating Text is one row, a plain Text wraps, a column adds, a row takes its tallest", () => {
     expect(heightOf(text("x".repeat(200), { wrap: "truncate-end" }), 40)).toBe(1);
     expect(heightOf(text("word ".repeat(20)), 40)).toBe(3);
