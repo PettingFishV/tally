@@ -24,7 +24,7 @@
 
 **A model shows as unpriced.** Models that are not Anthropic's have no price in the table. Their requests are listed, and their cost is left out of the totals. Help shows the list.
 
-**Fast mode, long-context and cache prices.** The table includes the fast-mode multiplier, the long-context tier and cache write for 5 minutes and 1 hour. Batch and data-residency pricing are not covered, because transcripts carry no signal for them.
+**Fast mode, long-context and cache prices.** The table includes the fast-mode multiplier, the long-context tier and cache write for 5 minutes and 1 hour. Batch and data-residency pricing are not covered: a transcript carries no Batch signal, and tally does not read the inference region it records.
 
 ## Hints
 
@@ -44,7 +44,7 @@
 
 **How do I set up sync?** On each machine set `syncDir` to a folder that something already syncs (a private git repository, OneDrive, iCloud, Syncthing) and give each machine a different `machineName`. Press `t` on Spend or Hints to switch between this computer and all computers.
 
-**What leaves my machine?** At the default `shareDetail` of `numbers`: hourly totals by model with token counts and cost, and repositories only as irreversible aliases. `repos` adds names; `full` adds session titles and hint evidence. Keep any machine whose repository names or titles are private at `numbers`.
+**What leaves my machine?** At the default `shareDetail` of `numbers`: hourly totals by model and subagent type name with token counts and cost, and repositories only as irreversible aliases. `repos` adds names; `full` adds session titles and hint evidence. Keep any machine whose repository names or titles are private at `numbers`.
 
 **Git sync does nothing in the desktop app.** `$.process` is available only in the CLI, so the git step is skipped elsewhere. The next CLI session pushes.
 
