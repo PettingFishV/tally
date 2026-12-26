@@ -1,9 +1,19 @@
 import { describe, test, expect } from "claude-code/testing";
-import { agentIdOfPath, baseName, configDir, homeDir, isSubagentPath, joinPath, repoOf, scanRoots, sepOf, splitPath } from "../core/path.ts";
+import { agentIdOfPath, baseName, configDir, homeDir, isSubagentPath, joinPath, repoOf, scanRoots, sepOf, splitPath, expandHome } from "../core/path.ts";
 
 const env = (m: Record<string, string>) => (k: string) => m[k];
 
 describe("path", () => {
+  test("expandHome expands only a leading ~ segment", () => {
+    const env = (home: string) => (k: string) => (k === "HOME" ? home : undefined);
+    expect(expandHome("~/Sync", env("/home/u"))).toBe("/home/u/Sync");
+    expect(expandHome("~\\Sync\\a", env("C:\\Users\\u"))).toBe("C:\\Users\\u\\Sync\\a");
+    expect(expandHome("~", env("/home/u"))).toBe("/home/u");
+    expect(expandHome("~bob/Sync", env("/home/u"))).toBe("~bob/Sync");
+    expect(expandHome("/a/~/b", env("/home/u"))).toBe("/a/~/b");
+    expect(expandHome("~/Sync", env(""))).toBe("~/Sync");
+  });
+
   test("sepOf and joinPath keep the base separator", () => {
     expect(sepOf("C:\\Users\\a")).toBe("\\");
     expect(sepOf("/Users/a")).toBe("/");

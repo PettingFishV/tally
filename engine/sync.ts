@@ -4,13 +4,13 @@
 import { atom, read, update } from "claude-code";
 import type { EngineInterface } from "claude-code";
 import type { Hint } from "../core/hint.ts";
-import { joinPath } from "../core/path.ts";
+import { expandHome, joinPath } from "../core/path.ts";
 import { sha256Hex } from "../core/sha256.ts";
 import type { Settings } from "../core/settings.ts";
 import type { Shard } from "../core/shard.ts";
 import { MACHINE_FILE_MAX, buildMachineFileAsync, encodeMachineFile, parseMachineFile } from "../core/sync.ts";
 import type { Detail, Extra, MachineFile } from "../core/sync.ts";
-import { locate } from "./locate.ts";
+import { locate, readEnv } from "./locate.ts";
 import { currentPrices } from "./price-update.ts";
 import { loadProject } from "./project-store.ts";
 import { yieldNow } from "./clock.ts";
@@ -67,6 +67,11 @@ async function isCli($: EngineInterface): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+async function syncDirOf($: EngineInterface, settings: Pick<Settings, "syncDir">): Promise<string> {
+  const env = await readEnv($);
+  return expandHome(settings.syncDir, (k) => env[k]);
 }
 
 // ---- names and salt ----
@@ -167,7 +172,7 @@ const liteOf = (f: MachineFile): RemoteHints => ({ machine: f.machine, detail: f
 /** Reads the other machines' files and keeps what the Hints tab shows of them. */
 export async function loadRemotes($: EngineInterface, settings: Pick<Settings, "syncDir" | "machineName">, tick: Tick): Promise<{ self: string; files: MachineFile[] }> {
   const self = await machineNameOf($, settings);
-  const files = await readMachineFiles($, settings.syncDir, self, tick);
+  const files = await readMachineFiles($, await syncDirOf($, settings), self, tick);
   const latest = new Map<string, MachineFile>();
   for (const f of files) if ((latest.get(f.machine)?.writtenAt ?? -Infinity) < f.writtenAt) latest.set(f.machine, f);
   const view: RemotesView = { at: await $.clock.now(), self, machines: [...latest.values()].map(liteOf).sort((a, b) => (a.machine < b.machine ? -1 : a.machine > b.machine ? 1 : 0)) };
@@ -201,6 +206,7 @@ export async function refreshRemotes($: EngineInterface, settings: Pick<Settings
 /** Supplies what `full` adds that the engine already holds (hints, context fill); called only for that level. */
 export type ExtraSource = () => Promise<Extra>;
 
+const DIRTY = /unstaged changes|uncommitted changes/i;
 const NOTHING_TO_COMMIT = /nothing (added )?to commit|no changes added to commit/i;
 
 /**
@@ -208,8 +214,7 @@ const NOTHING_TO_COMMIT = /nothing (added )?to commit|no changes added to commit
  * `<syncDir>/.git` exists and the surface is the CLI; their failures go to the debug log. A repo stopped mid-rebase or mid-merge gets local writes only. Never rejects.
  */
 export async function runSync($: EngineInterface, settings: Settings, extraOf?: ExtraSource): Promise<SyncResult> {
-  const dir = settings.syncDir;
-  if (dir === "") return { machines: [] };
+  if (settings.syncDir === "") return { machines: [] };
   const log = (why: string): void => {
     try {
       $.ui.log(`tally: sync: ${why}`, { to: "debug" });
@@ -219,6 +224,7 @@ export async function runSync($: EngineInterface, settings: Settings, extraOf?: 
   };
   let self = "";
   try {
+    const dir = await syncDirOf($, settings);
     self = await machineNameOf($, settings);
     const git = (await isCli($)) && (await $.fs.exists(joinPath(dir, ".git")));
     const run = async (args: string[]): Promise<{ ok: boolean; text: string }> => {
@@ -229,23 +235,28 @@ export async function runSync($: EngineInterface, settings: Settings, extraOf?: 
         return { ok: false, text: err instanceof Error ? err.message : String(err) };
       }
     };
-    const step = async (args: string[], tolerate?: RegExp): Promise<boolean> => {
-      const r = await run(args);
-      if (!r.ok && !(tolerate?.test(r.text) ?? false)) log(`git ${args[0]} failed: ${r.text.split(/\r?\n/, 1)[0]!.slice(0, 200)}`);
+    const report = (name: string, r: { ok: boolean; text: string }, tolerate?: RegExp): boolean => {
+      if (!r.ok && !(tolerate?.test(r.text) ?? false)) log(`git ${name} failed: ${r.text.split(/\r?\n/, 1)[0]!.slice(0, 200)}`);
       return r.ok || (tolerate?.test(r.text) ?? false);
     };
+    const step = async (args: string[], tolerate?: RegExp): Promise<boolean> => report(args[0]!, await run(args), tolerate);
 
     // A repo stopped mid-rebase or mid-merge is the user's to resolve: write local files only, never abort or commit.
     const stopped = async (): Promise<boolean> => {
       for (const marker of ["rebase-merge", "rebase-apply", "MERGE_HEAD"]) if (await $.fs.exists(joinPath(dir, ".git", marker))) return true;
       return false;
     };
+    const commit = async (): Promise<boolean> =>
+      (await step(["add", SYNC_FOLDER])) && (await step(["commit", "-m", `tally: ${self}`, "--", SYNC_FOLDER], NOTHING_TO_COMMIT));
     let gitOk = git;
     let pulled = true;
     if (git && needsAttention && (await stopped())) gitOk = false;
     else if (git) {
       needsAttention = false;
-      pulled = await step(["pull", "--rebase"]);
+      // A file the desktop app or VS Code wrote is not committed yet, and git refuses to rebase over it.
+      const first = await run(["pull", "--rebase"]);
+      if (!first.ok && DIRTY.test(first.text)) pulled = (await commit()) && (await step(["pull", "--rebase"]));
+      else pulled = report("pull", first);
       if (!pulled && (await stopped())) {
         gitOk = false;
         needsAttention = true;
@@ -279,9 +290,7 @@ export async function runSync($: EngineInterface, settings: Settings, extraOf?: 
     const machines = [...new Set([self, ...remote.files.map((f) => f.machine)])].sort();
 
     // Commit even after a failed pull (offline): the next good pull replays it. Push waits for a pull that worked.
-    if (gitOk && (await step(["add", SYNC_FOLDER]))) {
-      if (await step(["commit", "-m", `tally: ${self}`, "--", SYNC_FOLDER], NOTHING_TO_COMMIT) && pulled) await step(["push"]);
-    }
+    if (gitOk && (await commit()) && pulled) await step(["push"]);
     return { machines };
   } catch (err) {
     const error = err instanceof Error ? err.message : String(err);
