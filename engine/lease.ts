@@ -28,7 +28,8 @@ function put(env: LeaseEnv, cfg: string, l: Lease): Promise<void> {
 // Write-then-verify: without atomic create, the last writer wins the read-back after the settle wait.
 export async function acquireLease(env: LeaseEnv, cfg: string, sessionId: string, nowMs: number): Promise<boolean> {
   const cur = await readLease(env, cfg);
-  if (cur && cur.sessionId !== "" && cur.sessionId !== sessionId && nowMs - cur.beatMs <= STALE_MS) return false;
+  // A beat far in the future comes from a clock since set back: stale too, or nobody scans until it is reached.
+  if (cur && cur.sessionId !== "" && cur.sessionId !== sessionId && Math.abs(nowMs - cur.beatMs) <= STALE_MS) return false;
   await put(env, cfg, { sessionId, beatMs: nowMs });
   await env.clock.sleep(SETTLE_MS);
   return (await readLease(env, cfg))?.sessionId === sessionId;
