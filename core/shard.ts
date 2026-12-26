@@ -26,8 +26,9 @@ export type Shard = {
  * 2: agentType, tool ids and whole reads, user-row sidechain, agentId.
  * 3: failed tool results counted on user rows.
  * 4: image blocks in tool results sized by pixels, not base64 length.
+ * 5: tool calls and characters of every line of a request; agent type and id on oversized lines.
  */
-export const INDEX_FORMAT = 4;
+export const INDEX_FORMAT = 5;
 
 export const PART_MAX = 3.5 * 1024 * 1024;
 const USAGE_CHUNK = 500;

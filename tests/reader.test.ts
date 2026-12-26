@@ -32,6 +32,16 @@ describe("readIncrement", () => {
     expect(st.offset).toBe(w.size(P)!);
   });
 
+  test("an oversized line of a sub-agent transcript keeps its agent type and id", async () => {
+    const w = worldOf();
+    const sub = "/proj/a/sess-1/subagents/agent-a1.jsonl";
+    w.put(sub, line(1, CHUNK + 10) + "\n");
+    const out: Parsed[] = [];
+    await readIncrement(w.$, sub, undefined, { size: w.size(sub)!, mtimeMs: w.mtime(sub)! }, { path: sub, isSub: true, agentType: "Explore", repo: "demo" }, (p) => out.push(p), slicer());
+    expect(out.length).toBe(1);
+    expect(out[0]!.row).toMatchObject({ requestId: "req-1", sidechain: true, agentType: "Explore", agentId: "agent-a1" });
+  });
+
   test("an unchanged file costs no reads", async () => {
     const w = worldOf();
     const $ = w.$;

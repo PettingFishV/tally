@@ -1,7 +1,8 @@
 import type { FsReadCall } from "claude-code";
 import { parseOversized, takeLines, utf8Length } from "../core/lines.ts";
 import { parseLine } from "../core/parse.ts";
-import type { FileCtx, FileState, Parsed } from "../core/types.ts";
+import { agentIdOfPath } from "../core/path.ts";
+import type { FileCtx, FileState, Parsed, UsageRow } from "../core/types.ts";
 import type { Slicer } from "./slicer.ts";
 
 // The slice of `$` the reader uses; the real plugin `$` (FsReadCall overloads) and tests/world.ts both fit.
@@ -125,7 +126,13 @@ export async function readIncrement(
     if (end < 0) break;
     // Oversized lines that are not usage rows are dropped (controller ruling).
     const raw = parseOversized(head, tail);
-    if (raw) sink({ t: "usage", row: { ...raw, synthetic: false, thinkingChars: 0, replyChars: 0, tools: [] } });
+    if (raw) {
+      const agentId = ctx.isSub ? agentIdOfPath(ctx.path) : undefined;
+      const row: UsageRow = { ...raw, sidechain: raw.sidechain || ctx.isSub, synthetic: false, thinkingChars: 0, replyChars: 0, tools: [] };
+      if (ctx.isSub && ctx.agentType) row.agentType = ctx.agentType;
+      if (agentId) row.agentId = agentId;
+      sink({ t: "usage", row });
+    }
     offset = end;
   }
   return { size: listed.size, mtimeMs: listed.mtimeMs, offset };

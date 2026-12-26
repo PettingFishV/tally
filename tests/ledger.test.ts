@@ -72,6 +72,46 @@ describe("ledger", () => {
     expect([...l.rows()][0].synthetic).toBe(true);
     expect(l.owner("nope")).toBe(undefined);
   });
+  // Claude Code writes one line per content block, each repeating the request's usage.
+  const block = (over: Partial<UsageRow>): UsageRow => ({ ...row("r", 10), ...over });
+  const tool = (id: string) => ({ name: "Bash", inputChars: 1, id });
+  test("later lines of a request add their tools and characters", () => {
+    const l = new Ledger();
+    l.offer(block({ thinkingChars: 7 }), "a", false);
+    expect(l.offer(block({ replyChars: 5 }), "a", false)).toBe("replace");
+    expect(l.offer(block({ tools: [tool("t1")] }), "a", false)).toBe("replace");
+    expect(l.offer(block({ tools: [tool("t2")] }), "a", false)).toBe("replace");
+    const kept = l.get("r")!;
+    expect(kept.tools.map((t) => t.id)).toEqual(["t1", "t2"]);
+    expect([kept.thinkingChars, kept.replyChars, kept.tokens.output]).toEqual([7, 5, 10]);
+  });
+  test("a larger later line keeps what earlier lines added", () => {
+    const l = new Ledger();
+    l.offer(block({ thinkingChars: 7, tools: [tool("t1")] }), "a", false);
+    l.offer({ ...block({ replyChars: 5, tools: [tool("t2")] }), tokens: { input: 1, output: 50, cacheRead: 0, cw5m: 0, cw1h: 0 } }, "a", false);
+    const kept = l.get("r")!;
+    expect(kept.tools.map((t) => t.id)).toEqual(["t1", "t2"]);
+    expect([kept.thinkingChars, kept.replyChars, kept.tokens.output]).toEqual([7, 5, 50]);
+  });
+  test("a copy of the request in another file adds nothing twice", () => {
+    const l = new Ledger();
+    const lines = () => [block({ thinkingChars: 7 }), block({ replyChars: 5 }), block({ tools: [tool("t1")] })];
+    for (const r of lines()) l.offer(r, "a", false);
+    for (const r of lines()) expect(l.offer(r, "b", false)).toBe("dup");
+    for (const r of lines()) l.offer(r, "sub", true);
+    const kept = l.get("r")!;
+    expect(kept.tools.map((t) => t.id)).toEqual(["t1"]);
+    expect([kept.thinkingChars, kept.replyChars]).toEqual([7, 5]);
+    expect(l.owner("r")).toBe("sub");
+  });
+  test("a row from the index takes the rest of its request from its own session's file", () => {
+    const l = new Ledger();
+    l.offer(block({ replyChars: 5, tools: [tool("t1")] }), "", false);
+    expect(l.offer(block({ sessionId: "s2", replyChars: 5 }), "fork", false)).toBe("dup");
+    expect(l.offer(block({ thinkingChars: 3 }), "a", false)).toBe("replace");
+    expect(l.offer(block({ thinkingChars: 3 }), "b", false)).toBe("dup");
+    expect([l.get("r")!.thinkingChars, l.get("r")!.replyChars]).toEqual([3, 5]);
+  });
   test("rows can be iterated twice", () => {
     const l = new Ledger();
     l.offer(row("r", 10), "a", false);

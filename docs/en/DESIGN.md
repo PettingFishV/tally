@@ -71,7 +71,7 @@ The index is split by project and then by UTC day:
 - Prompt text keeps its first 200 characters. Metadata keeps the latest value per session and key. Session ids, directories, models and object keys are stored once in per-chunk string tables.
 - Encoding and decoding yield between chunks and between part files.
 
-**Versioning.** `INDEX_FORMAT` (currently 2) stamps the manifest. Raise it whenever the parser starts recording a field that existing transcripts would lack. An index with another stamp is dropped and read again from the transcripts; there is no migration code. The shard format itself has its own `v` field.
+**Versioning.** `INDEX_FORMAT` (currently 5) stamps the manifest. Raise it whenever the parser starts recording a field that existing transcripts would lack. An index with another stamp is dropped and read again from the transcripts; there is no migration code. The shard format itself has its own `v` field.
 
 **Breakdown snapshots.** `$.session.usage({ breakdown })` works only for the running main session. Each live session saves a snapshot (skills, MCP tools, agents and memory files, each with token counts and deferred flags) into the index by session id and date. For history without a snapshot, the nearest one in time stands in and numbers drawn from it are marked `*`. Rules that need a breakdown still fire on a stand-in, and their evidence says which day's snapshot was used.
 
